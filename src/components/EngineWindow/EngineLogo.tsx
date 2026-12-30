@@ -21,7 +21,12 @@ function getImageUrl(
     return "https://ctv.yoshie2000.de/tcec/image/tcec2.jpg";
   }
 
-  return `https://images.chesscomfiles.com/chess-themes/computer_chess_championship/avatars/${engine?.name.toLowerCase()}.png`;
+  let engineName = engine?.name.toLowerCase() ?? "heimdall";
+  if (engineName.includes(" ")) {
+    engineName = engineName.split(" ")[0];
+  }
+
+  return `https://images.chesscomfiles.com/chess-themes/computer_chess_championship/avatars/${engineName}.png`;
 }
 
 export function EngineLogo({ engine, size = 36 }: EngineLogoProps) {
