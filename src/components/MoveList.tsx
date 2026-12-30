@@ -127,14 +127,30 @@ const MoveList = memo(
     const pairStart = blackMovesFirst ? 1 : 0;
 
     useEffect(() => {
-      if (controllers) {
-        const el = moveListRef.current;
-        if (!el || currentMoveNumber !== -1) return;
+      if (!controllers) return;
+
+      const list = moveListRef.current;
+      const move = list?.querySelector(".currentMove");
+      if (!list) return;
+
+      if (!move) {
         requestAnimationFrame(() => {
-          el.scrollTop = el.scrollHeight;
+          list.scrollTop = 0;
         });
+        return;
       }
-    }, [moves.length, currentMoveNumber, controllers]);
+
+      requestAnimationFrame(() => {
+        const listRect = list.getBoundingClientRect();
+        const moveRect = move.getBoundingClientRect();
+
+        if (moveRect.top < listRect.top) {
+          list.scrollTop -= listRect.top - moveRect.top;
+        } else if (moveRect.bottom > listRect.bottom) {
+          list.scrollTop += moveRect.bottom - listRect.bottom;
+        }
+      });
+    }, [currentMoveNumber, moves.length, controllers]);
 
     const undoAllMoves = useCallback(() => {
       setCurrentMoveNumber(() => 0);
