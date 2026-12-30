@@ -220,8 +220,9 @@ const MoveList = memo(
     }
     const chessdbURL = controllers
       ? "https://www.chessdb.cn/queryc_en/?" +
-        getGameAtMoveNumber(startFen, moves, currentMoveNumber)
-          .fen()
+        useLiveInfo
+          .getState()
+          .game.fenAt(currentMoveNumber)
           .replaceAll(" ", "_")
       : "";
 
