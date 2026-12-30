@@ -157,6 +157,7 @@ export const Board = forwardRef<BoardHandle, BoardProps>((props, ref) => {
 
         requestAnimationFrame(() => {
           boardRef.current?.set(config);
+          boardRef.current?.setAutoShapes(arrows);
         });
         lastBoardUpdateRef.current = new Date().getTime();
       },
