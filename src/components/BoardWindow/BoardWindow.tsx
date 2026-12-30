@@ -190,7 +190,9 @@ export const BoardWindow = memo(() => {
           const promo = msg.move?.[4];
 
           game.move({ from, to, promotion: promo });
-          liveInfoState.setCurrentFen(game.fen());
+          liveInfoState.setCurrentFen(
+            game.fenAt(liveInfoState.currentMoveNumber)
+          );
           liveInfoState.setMoves(game.history());
           updateBoard(true);
 
