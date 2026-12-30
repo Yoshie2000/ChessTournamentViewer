@@ -1,8 +1,14 @@
-import type { IEngineWorker, MessageData, MessageEvent } from "./EngineWorker";
+import type {
+  IEngineWorker,
+  MessageData,
+  MessageEvent,
+  WorkerOptions,
+} from "./EngineWorker";
 
 export class StockfishWorker implements IEngineWorker {
   private worker: Worker;
   private callback: null | ((e: MessageEvent) => void) = null;
+  private options: WorkerOptions = { hash: 128, threads: 1 };
 
   constructor(
     hash: number = 128,
@@ -10,8 +16,10 @@ export class StockfishWorker implements IEngineWorker {
     chess960: boolean = false
   ) {
     this.worker = new Worker("/cached-stockfish-worker.js");
-
     this.worker.onmessage = this.callback;
+
+    this.options.hash = hash;
+    this.options.threads = threads;
 
     this.postMessage("uci");
     this.postMessage("setoption name Hash value " + hash);
@@ -19,6 +27,10 @@ export class StockfishWorker implements IEngineWorker {
     this.postMessage("setoption name UCI_Chess960 value " + chess960);
     this.postMessage("isready");
     this.postMessage("ucinewgame");
+  }
+
+  getOptions(): WorkerOptions {
+    return this.options;
   }
 
   public isReady() {

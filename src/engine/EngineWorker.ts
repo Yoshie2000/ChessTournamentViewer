@@ -8,12 +8,14 @@ import {
 
 export type MessageData = string | BufferSource | Blob;
 export type MessageEvent = { data: MessageData };
+export type WorkerOptions = { hash: number; threads: number };
 
 export interface IEngineWorker {
   isReady(): boolean;
   onMessage(callback: (e: MessageData) => void): void;
   onError(callback: () => void): void;
   postMessage(e: MessageData): void;
+  getOptions(): WorkerOptions;
   terminate(): void;
 }
 
@@ -115,6 +117,13 @@ export class EngineWorker {
         ...this.engine,
         name: msg.split("id name ")[1],
         imageUrl: msg.split("id name ")[1].split(" ")[0].toLowerCase(),
+        config: {
+          command: "",
+          options: {
+            Hash: this.worker.getOptions().hash,
+            Threads: this.worker.getOptions().threads,
+          },
+        },
       };
     }
 

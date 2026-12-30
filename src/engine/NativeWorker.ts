@@ -1,4 +1,9 @@
-import type { IEngineWorker, MessageData, MessageEvent } from "./EngineWorker";
+import type {
+  IEngineWorker,
+  MessageData,
+  MessageEvent,
+  WorkerOptions,
+} from "./EngineWorker";
 
 export class NativeWorker implements IEngineWorker {
   private ws!: WebSocket;
@@ -6,6 +11,7 @@ export class NativeWorker implements IEngineWorker {
   private shouldTerminate: boolean = false;
   private callback: null | ((e: MessageEvent) => void) = null;
   private errorCallback: null | (() => void) = null;
+  private options: WorkerOptions = { hash: 128, threads: 1 };
 
   constructor(
     hash: number = 128,
@@ -17,6 +23,9 @@ export class NativeWorker implements IEngineWorker {
 
   private connect(hash: number, threads: number, chess960: boolean) {
     this.ws = new WebSocket("ws://localhost:7654");
+
+    this.options.hash = hash;
+    this.options.threads = threads;
 
     this.ws.onopen = () => {
       this.ready = true;
@@ -42,6 +51,10 @@ export class NativeWorker implements IEngineWorker {
       this.ready = false;
       setTimeout(() => this.connect(hash, threads, chess960), 1000);
     };
+  }
+
+  getOptions(): WorkerOptions {
+    return this.options;
   }
 
   public isReady() {
