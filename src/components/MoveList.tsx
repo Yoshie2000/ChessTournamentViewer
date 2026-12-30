@@ -336,8 +336,8 @@ const MoveList = memo(
           )}
 
           {moves.reduce((acc, _, i) => {
-            if (i % 2 === 0) {
-              const idx = i + pairStart;
+            const idx = i + pairStart;
+            if (i % 2 === 0 && idx < moves.length) {
               const moveNumber =
                 moveNumberOffset +
                 Math.round(blackMovesFirst ? (idx + 1) / 2 + 1 : idx / 2 + 1);
