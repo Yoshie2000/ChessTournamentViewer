@@ -1,7 +1,8 @@
 import { create } from "zustand";
 import { zustandHmrFix } from "./ZustandHMRFix";
 
-type PopupStateValues = "crosstable" | "cupBrackets" | "settings" | "none";
+export type PopupStateValues =
+  "crosstable" | "cupBrackets" | "settings" | "none";
 
 type PopupContext = {
   popupState: PopupStateValues;

@@ -190,7 +190,9 @@ export const BoardWindow = memo(() => {
           const promo = msg.move?.[4];
 
           game.move({ from, to, promotion: promo });
-          liveInfoState.setCurrentFen(game.fen());
+          liveInfoState.setCurrentFen(
+            game.fenAt(liveInfoState.currentMoveNumber)
+          );
           liveInfoState.setMoves(game.history());
           updateBoard(true);
 
@@ -273,11 +275,12 @@ export const BoardWindow = memo(() => {
         const { activeProvider, activeEvent, activeGame } =
           useEventStore.getState();
         const ws = wsByProvider[activeProvider];
-        ws.connect(
-          handleMessage,
-          activeEvent?.tournamentDetails.tNr,
-          activeGame ? String(activeGame.gameDetails.gameNr) : undefined
-        );
+
+        const gameNr =
+          activeGame && !activeGame.gameDetails.live
+            ? String(activeGame.gameDetails.gameNr)
+            : undefined;
+        ws.connect(handleMessage, activeEvent?.tournamentDetails.tNr, gameNr);
       }
     };
     document.addEventListener("visibilitychange", onVisibilityChange);

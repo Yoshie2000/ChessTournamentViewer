@@ -127,14 +127,30 @@ const MoveList = memo(
     const pairStart = blackMovesFirst ? 1 : 0;
 
     useEffect(() => {
-      if (controllers) {
-        const el = moveListRef.current;
-        if (!el || currentMoveNumber !== -1) return;
+      if (!controllers) return;
+
+      const list = moveListRef.current;
+      const move = list?.querySelector(".currentMove");
+      if (!list) return;
+
+      if (!move) {
         requestAnimationFrame(() => {
-          el.scrollTop = el.scrollHeight;
+          list.scrollTop = 0;
         });
+        return;
       }
-    }, [moves.length, currentMoveNumber, controllers]);
+
+      requestAnimationFrame(() => {
+        const listRect = list.getBoundingClientRect();
+        const moveRect = move.getBoundingClientRect();
+
+        if (moveRect.top < listRect.top) {
+          list.scrollTop -= listRect.top - moveRect.top;
+        } else if (moveRect.bottom > listRect.bottom) {
+          list.scrollTop += moveRect.bottom - listRect.bottom;
+        }
+      });
+    }, [currentMoveNumber, moves.length, controllers]);
 
     const undoAllMoves = useCallback(() => {
       setCurrentMoveNumber(() => 0);
@@ -220,8 +236,9 @@ const MoveList = memo(
     }
     const chessdbURL = controllers
       ? "https://www.chessdb.cn/queryc_en/?" +
-        getGameAtMoveNumber(startFen, moves, currentMoveNumber)
-          .fen()
+        useLiveInfo
+          .getState()
+          .game.fenAt(currentMoveNumber)
           .replaceAll(" ", "_")
       : "";
 
@@ -336,8 +353,8 @@ const MoveList = memo(
           )}
 
           {moves.reduce((acc, _, i) => {
-            if (i % 2 === 0) {
-              const idx = i + pairStart;
+            const idx = i + pairStart;
+            if (i % 2 === 0 && idx < moves.length) {
               const moveNumber =
                 moveNumberOffset +
                 Math.round(blackMovesFirst ? (idx + 1) / 2 + 1 : idx / 2 + 1);

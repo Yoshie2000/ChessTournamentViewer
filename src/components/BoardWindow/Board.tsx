@@ -53,15 +53,24 @@ export const Board = forwardRef<BoardHandle, BoardProps>((props, ref) => {
         const lastMove = game.moveAt(currentMoveNumber);
 
         const arrows: DrawShape[] = [];
-        const legalMoves = new Chess960(fen).moves();
+        const position = new Chess960(fen);
+        const legalMoves = position.moves();
+
+        const findNextMove = (pv: string[], pvSan: string[]) =>
+          pv.find(
+            (move, i) =>
+              legalMoves.includes(pvSan[i]) &&
+              // Make sure not just the SAN but also the side to move matches
+              position.get(move.slice(0, 2) as Square)?.color ===
+                position.turn()
+          );
 
         let moveWhite: string | null = null;
         if (liveInfos?.white.liveInfo) {
           const pv = liveInfos.white.liveInfo.info.pv.split(" ");
           const pvSan = liveInfos.white.liveInfo.info.pvSan?.split(" ") ?? [];
 
-          const nextMove =
-            pv[pvSan.findIndex((sanMove) => legalMoves.includes(sanMove))];
+          const nextMove = findNextMove(pv, pvSan);
           if (nextMove && nextMove.length >= 4) {
             moveWhite = nextMove;
             arrows.push({
@@ -76,8 +85,7 @@ export const Board = forwardRef<BoardHandle, BoardProps>((props, ref) => {
           const pv = liveInfos.black.liveInfo.info.pv.split(" ");
           const pvSan = liveInfos.black.liveInfo.info.pvSan?.split(" ") ?? [];
 
-          const nextMove =
-            pv[pvSan.findIndex((sanMove) => legalMoves.includes(sanMove))];
+          const nextMove = findNextMove(pv, pvSan);
           if (nextMove && nextMove === moveWhite) {
             arrows[0].brush = "agree";
           } else if (nextMove && nextMove.length >= 4) {
@@ -95,8 +103,7 @@ export const Board = forwardRef<BoardHandle, BoardProps>((props, ref) => {
             const pv = liveInfo.pv.split(" ");
             const pvSan = liveInfo?.pvSan?.split(" ") ?? [];
 
-            const nextMove =
-              pv[pvSan.findIndex((sanMove) => legalMoves.includes(sanMove))];
+            const nextMove = findNextMove(pv, pvSan);
             if (nextMove && nextMove.length >= 4) {
               arrows.push({
                 orig: (nextMove.slice(0, 2) as Square) || "a1",
@@ -150,6 +157,7 @@ export const Board = forwardRef<BoardHandle, BoardProps>((props, ref) => {
 
         requestAnimationFrame(() => {
           boardRef.current?.set(config);
+          boardRef.current?.setAutoShapes(arrows);
         });
         lastBoardUpdateRef.current = new Date().getTime();
       },

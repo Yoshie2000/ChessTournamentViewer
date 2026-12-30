@@ -21,7 +21,7 @@ import { Popup } from "./components/Popup/Popup";
 import { LocaleProvider } from "@douyinfe/semi-ui";
 import en_US from "@douyinfe/semi-ui/lib/es/locale/source/en_US";
 import { useEffect } from "react";
-import { usePopup } from "./context/PopupContext";
+import { usePopup, type PopupStateValues } from "./context/PopupContext";
 import { useEventStore } from "./context/EventContext";
 
 Chart.register(
@@ -43,7 +43,15 @@ function App() {
       (e) => {
         const state = usePopup.getState();
 
-        // TODO: cannot test that locally, need a deploy
+        // Ignore events from input elements
+        if (
+          e.target instanceof HTMLInputElement ||
+          e.target instanceof HTMLTextAreaElement
+        ) {
+          return;
+        }
+
+        // Ignore events from twitch chat
         if (e.target instanceof HTMLDivElement) {
           const isTwitchInputElement = e.target.getAttribute("role");
 
@@ -53,16 +61,30 @@ function App() {
           }
         }
 
-        // can add/modify hotkeys there
+        let targetState: PopupStateValues | undefined = undefined;
+
+        // Close popups
         if (e.code === "Escape") {
-          state.setPopupState("none");
-        } else if (e.code === "KeyC") {
+          targetState = "none";
+        }
+        // (Cup) Crosstable
+        else if (e.code === "KeyC") {
           const isCup =
             !!useEventStore.getState().activeEvent?.tournamentDetails
               .cupMatches;
-          state.setPopupState(isCup ? "cupBrackets" : "crosstable");
-        } else if (e.code === "KeyS") {
-          state.setPopupState("settings");
+
+          targetState = isCup ? "cupBrackets" : "crosstable";
+        }
+        // Settings
+        else if (e.code === "KeyS") {
+          targetState = "settings";
+        }
+
+        if (targetState) {
+          // Toggle state by pressing the same button
+          if (targetState === state.popupState) targetState = "none";
+
+          state.setPopupState(targetState);
         }
       },
       { signal: controller.signal }

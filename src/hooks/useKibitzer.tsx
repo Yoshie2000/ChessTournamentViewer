@@ -95,15 +95,12 @@ export const useKibitzer = ({
   useEffect(() => {
     if (!activeGame?.gameDetails.live || !enableKibitzer) return;
 
-    activeKibitzer?.analyze({
-      fen: useLiveInfo.getState().currentFen,
-      gameIndex: game.length(),
-    });
+    activeKibitzer?.analyze({ fen: game.fen(), gameIndex: game.length() });
 
     const unsubscribe = useLiveInfo.subscribe(
-      (state) => state.currentFen,
-      (currentFen) => {
-        activeKibitzer?.analyze({ fen: currentFen, gameIndex: game.length() });
+      (state) => state.game.fen(),
+      (fen) => {
+        activeKibitzer?.analyze({ fen, gameIndex: game.length() });
       }
     );
 
